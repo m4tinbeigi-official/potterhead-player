@@ -220,12 +220,59 @@ public struct EpisodeMediaBadge: Codable, Sendable, Equatable {
     public let downloadCount: Int?
 }
 
+public struct SkipMarkerAction: Equatable, Sendable {
+    public let label: String
+    public let targetSec: Double
+
+    public init(label: String, targetSec: Double) {
+        self.label = label
+        self.targetSec = targetSec
+    }
+}
+
 public struct EpisodeMarkers: Codable, Sendable, Equatable {
     public let recapStart: Double?
     public let recapEnd: Double?
     public let introStart: Double?
     public let introEnd: Double?
     public let creditsStart: Double?
+    public let creditsEnd: Double?
+
+    public init(
+        recapStart: Double? = nil,
+        recapEnd: Double? = nil,
+        introStart: Double? = nil,
+        introEnd: Double? = nil,
+        creditsStart: Double? = nil,
+        creditsEnd: Double? = nil
+    ) {
+        self.recapStart = recapStart
+        self.recapEnd = recapEnd
+        self.introStart = introStart
+        self.introEnd = introEnd
+        self.creditsStart = creditsStart
+        self.creditsEnd = creditsEnd
+    }
+
+    /// Computes the active skip button (recap, opening intro, or ending credits) for movies and series.
+    public func skipAction(at currentTime: Double, duration: Double, hasNextEpisode: Bool) -> SkipMarkerAction? {
+        if let rs = recapStart, let re = recapEnd, re > rs, currentTime >= rs, currentTime < re - 1 {
+            return SkipMarkerAction(label: "رد کردن خلاصه", targetSec: re)
+        }
+        if let isStart = introStart, let isEnd = introEnd, isEnd > isStart, currentTime >= isStart, currentTime < isEnd - 1 {
+            return SkipMarkerAction(label: "رد کردن تیتراژ", targetSec: isEnd)
+        }
+        if let cs = creditsStart, let ce = creditsEnd, ce > cs {
+            if currentTime >= cs && currentTime < ce - 1 {
+                return SkipMarkerAction(label: "رد کردن تیتراژ پایانی", targetSec: ce)
+            }
+            return nil
+        }
+        if !hasNextEpisode, let cs = creditsStart, creditsEnd == nil, duration > 0, currentTime >= cs, currentTime < duration - 2 {
+            return SkipMarkerAction(label: "رد کردن تیتراژ پایانی", targetSec: max(0, duration - 1))
+        }
+        return nil
+    }
 }
 
 public struct EpisodeTitleRef: Codable, Sendable, Equatable {

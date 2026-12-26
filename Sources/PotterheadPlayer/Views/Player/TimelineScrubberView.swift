@@ -41,13 +41,19 @@ struct TimelineScrubberView: View {
                         .fill(Color.white.opacity(0.32))
                         .frame(width: width * bufferedFraction, height: isDragging || hoverFraction != nil ? 7 : 5)
 
-                    // Recap/Intro subtle markers
+                    // Recap / Intro / Ending Credits subtle markers
                     if duration > 0 {
                         if let rs = markers?.recapStart, let re = markers?.recapEnd, re > rs {
-                            zonePill(start: rs, end: re, total: duration, width: width, color: Color.cyan.opacity(0.55))
+                            zonePill(start: rs, end: re, total: duration, width: width, color: Color(hex: 0x4EC98C).opacity(0.55))
                         }
                         if let isS = markers?.introStart, let isE = markers?.introEnd, isE > isS {
-                            zonePill(start: isS, end: isE, total: duration, width: width, color: Color.orange.opacity(0.65))
+                            zonePill(start: isS, end: isE, total: duration, width: width, color: Color(hex: 0xD4A84B).opacity(0.68))
+                        }
+                        if let cs = markers?.creditsStart {
+                            let ce = (markers?.creditsEnd ?? duration) > cs ? (markers?.creditsEnd ?? duration) : duration
+                            if ce > cs {
+                                zonePill(start: cs, end: ce, total: duration, width: width, color: Color(hex: 0xB8B2A6).opacity(0.48))
+                            }
                         }
                     }
 

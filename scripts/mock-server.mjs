@@ -231,8 +231,26 @@ const EPISODE_1 = {
   hasStream: true,
   has4kHdr: false,
   hasDualAudio: true,
-  markers: { introStart: 2, introEnd: 6, creditsStart: 13 },
+  markers: { introStart: 2, introEnd: 6, creditsStart: 12, creditsEnd: 15 },
   ratingSummary,
+};
+
+const MOVIE_1 = {
+  _id: 'ep-hp-movie-1',
+  slug: 'hp-philosophers-stone-movie',
+  seasonNumber: 0,
+  episodeNumber: 1,
+  titleFa: 'هری پاتر و سنگ جادو (نسخه کامل)',
+  titleEn: "Harry Potter and the Philosopher's Stone",
+  synopsisFa: 'فیلم سینمایی کامل با پشتیبانی از رد کردن تیتراژ آغازین و پایانی.',
+  runtimeSec: 16,
+  stillLocal: '/media-images/backdrop-series.jpg',
+  publishStatus: 'published',
+  hasStream: true,
+  has4kHdr: false,
+  hasDualAudio: true,
+  markers: { introStart: 1, introEnd: 5, creditsStart: 11, creditsEnd: 14.5 },
+  ratingSummary: { average: 8.9, count: 42 },
 };
 
 const GLOSSARY = {
@@ -351,11 +369,12 @@ const server = http.createServer(async (req, res) => {
   if (p.startsWith('/api/titles/')) {
     const slug = p.split('/').pop();
     const title = TITLES.find((t) => t.slug === slug) || TITLES[0];
+    const isMovie = title.type === 'movie';
     return sendJson(res, 200, {
       success: true,
       title,
-      seasons: [{ _id: 's1', seasonNumber: 1, nameFa: 'فصل اول: سنگ جادو' }],
-      episodes: [EPISODE_1],
+      seasons: isMovie ? [] : [{ _id: 's1', seasonNumber: 1, nameFa: 'فصل اول: سنگ جادو' }],
+      episodes: [isMovie ? MOVIE_1 : EPISODE_1],
       cast: [
         {
           _id: 'cr1',
@@ -371,10 +390,13 @@ const server = http.createServer(async (req, res) => {
 
   if (p.startsWith('/api/episodes/') && p.endsWith('/watch')) {
     const slug = p.split('/')[3];
+    const isMovie = slug === MOVIE_1.slug;
+    const activeEp = isMovie ? MOVIE_1 : { ...EPISODE_1, slug };
+    const activeTitle = isMovie ? TITLES[1] : TITLES[0];
     return sendJson(res, 200, {
       success: true,
-      title: TITLES[0],
-      episode: { ...EPISODE_1, slug },
+      title: activeTitle,
+      episode: activeEp,
       stream: {
         assetId: 'asset-1',
         compatUrl: '/hls/master.m3u8?md5=mock&expires=4102444800',

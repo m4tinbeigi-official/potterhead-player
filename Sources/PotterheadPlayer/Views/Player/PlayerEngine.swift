@@ -536,15 +536,12 @@ final class PlayerEngine {
 
     // MARK: - Markers & X-Ray
 
-    var activeSkipAction: (label: String, targetSec: Double)? {
-        guard let m = activeMarkers else { return nil }
-        if let rs = m.recapStart, let re = m.recapEnd, currentTime >= rs && currentTime < re - 1 {
-            return ("رد کردن خلاصه", re)
-        }
-        if let isStart = m.introStart, let isEnd = m.introEnd, currentTime >= isStart && currentTime < isEnd - 1 {
-            return ("رد کردن تیتراژ", isEnd)
-        }
-        return nil
+    var activeSkipAction: SkipMarkerAction? {
+        activeMarkers?.skipAction(
+            at: currentTime,
+            duration: duration,
+            hasNextEpisode: nextEpisode != nil
+        )
     }
 
     var shouldShowNextEpisodeCard: Bool {
